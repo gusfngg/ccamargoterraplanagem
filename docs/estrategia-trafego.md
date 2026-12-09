@@ -145,6 +145,55 @@ Pendente (fora do código ou depende do primo):
 6. Quem responde o WhatsApp e quem marcaria a planilha.
 7. **Acesso à conta antiga do Google Ads** (relatório de termos de pesquisa, tipo de campanha, CPC).
 
+## 9. Estado e ajustes (v3, 2026-12-09)
+
+**Estado conferido no site em produção** (a seção 7 está desatualizada neste ponto):
+- `trafego-qualificado` foi mergeada: `/obras` está no ar, com "Obras a partir de R$ 5.000".
+- **O envio de lead para a planilha NÃO está ligado** (o build de produção não tem `NEXT_PUBLIC_LEADS_ENDPOINT`).
+  Sem isso não existe lead verificado, que é o centro do plano (seção 3).
+- As duas contas Ads seguem vivas (`AW-16626951404` no código, `AW-18232243737` no GTM): decisão pendente.
+- Campanha: o CSV foi gerado (commit `dc224fc`), ainda não importado.
+
+**O que mudou: lista de clientes do Ivan.** Toyota, Bild, Planeta, Construtora Hoss, SteelCorp, NAL do
+Brasil, Julio & Kalil. Consequências:
+- `/obras` abre com esses nomes (branch `prova-social`). Falta o Ivan confirmar que pode citar cada um e se
+  foi contrato direto ou subempreitada. Uma linha por obra (o que fez, cidade, ano) e fotos transformam
+  nome em caso.
+- **Não usar esses nomes no texto do anúncio** (marca de terceiro). No anúncio: "Atendemos indústrias e
+  construtoras da região". O nome aparece na página.
+- A mesma lista é o melhor material do Motor B (kit PDF, seção 4).
+
+**Ajustes na campanha antes de importar:**
+1. **Duas campanhas em vez de uma**, para a verba não escorrer para o termo genérico: `Empresas`
+   (grupos Obra Grande + Locação, ~70% da verba) e `Região` (Terraplenagem + cidade, ~30%, CPC mais baixo).
+   Com CPC manual não há aprendizado de algoritmo para fragmentar, então separar não custa nada.
+2. **O piso em R$ é o botão de regular o tamanho do lead.** R$ 5.000 corta limpeza de lote, mas ainda deixa
+   passar obra residencial. Se os primeiros leads vierem pequenos, subir o piso do anúncio antes de mexer
+   em qualquer outra coisa. Valor é decisão do Ivan.
+3. Volume e CPC por termo continuam sem levantar: usar o Planejador de palavras-chave dentro da conta.
+
+**Agente de monitoramento (proposta, ainda não construído).**
+- Só lê e recomenda. Quem aplica a mudança na conta é uma pessoa.
+- **Todo dia: só alarme.** Com ~R$ 50/dia são poucos cliques, e número de um dia é ruído. Alarmes: gasto
+  fora do orçamento ou zero impressão, anúncio reprovado, cliques sem nenhuma conversão registrada
+  (rastreamento quebrado), lead na planilha sem status há 48 h.
+- **Toda segunda: decisão.** Termos de pesquisa (lixo para negativar, vencedores para virar palavra-chave),
+  leads por tipo (empresa x pessoa física), custo por lead de empresa, parcela de impressões perdida por
+  orçamento x por posição.
+- **Todo mês: funil em reais** pela planilha (lead → qualificado → visita → proposta → fechou) e a regra de
+  corte da seção 6.
+- **De onde vem o dado:** um Google Ads Script dentro da conta grava os números do dia em abas da planilha
+  de leads; o agente agendado lê a planilha, que passa a ter custo, termos, leads e status no mesmo lugar.
+  Alternativas descartadas por ora: API do Google Ads pelo treg (depende de login de terceiro, hoje caído)
+  e o servidor MCP oficial do Google Ads (exige token de desenvolvedor aprovado).
+- **Pré-requisitos:** planilha ligada, campanha rodando há alguns dias e acesso à conta.
+
+**Ordem de lançamento (uma fatia por vez):**
+1. Ligar a planilha (Apps Script + variável na Vercel, `docs/rastreamento.md` seção 1).
+2. Escolher a conta oficial e parar a contagem em dobro no GTM (`docs/rastreamento.md` seções 2 e 3).
+3. Importar a campanha já dividida em duas e ativar.
+4. Agente: script de exportação + tarefa agendada, depois de 3 a 7 dias de dado.
+
 ## Anexo A: negativas iniciais (frase entre aspas; o resto em correspondência ampla)
 
 brinquedo, controle remoto, miniatura, "para brincar", praia, jogo, desenho, simulador, emprego, vaga,
