@@ -192,6 +192,7 @@ body {
   display: flex;
   flex-shrink: 0;
   min-width: 100%;
+  align-items: center;
   justify-content: space-around;
   gap: 3.5rem;
   padding-right: 3.5rem;

@@ -15,7 +15,7 @@ import { MobileBar } from '@/components/mobile-bar'
 import { Process } from '@/components/process'
 import { QuoteSheet } from '@/components/quote-sheet'
 import { Works } from '@/components/works'
-import { CLIENTES, CLIENTES_DESTAQUE, DOCUMENTOS, FROTA, KIT_PDF, MAIOR_OBRA } from '@/lib/obras'
+import { type Cliente, CLIENTES, CLIENTES_DESTAQUE, DOCUMENTOS, FROTA, KIT_PDF, MAIOR_OBRA } from '@/lib/obras'
 import { GOOGLE_RATING, INSTAGRAM, MOBILIZACAO_MINIMA, PHONE_LABEL, SITE_URL, TEL } from '@/lib/site'
 
 const title = 'Terraplenagem para construtoras e empresas em Sorocaba e região | Ccamargo'
@@ -149,6 +149,10 @@ function Hero() {
 // Primeira coisa depois do hero: quem chega do anúncio precisa ver, antes de tudo, para quem já trabalhamos.
 // O título continua nos nomes ("Já trabalhamos em obras de Toyota, Bild, Planeta") e vale tanto para
 // contrato direto quanto para subempreitada.
+// Cada logo vem numa cor e num formato. brightness-0 pinta tudo o que não é transparente de preto, e os
+// sete ficam com o mesmo peso. `cinza` é para arquivo com detalhe claro por dentro (ver obras.ts).
+const tinta = (c: Cliente) => (c.cinza ? 'grayscale' : 'brightness-0')
+
 function Clientes() {
   if (!CLIENTES_DESTAQUE.length) return null
 
@@ -156,27 +160,37 @@ function Clientes() {
     <section id="clientes" className="mx-auto max-w-page px-5 pt-20 sm:px-8 sm:pt-28">
       <h2 className="t-section">Já trabalhamos em obras de</h2>
       <ul className="mt-10 grid divide-y divide-ink/[0.08] overflow-hidden rounded-[28px] bg-surface sm:mt-12 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {CLIENTES_DESTAQUE.map((nome) => (
-          <li
-            key={nome}
-            className="grid place-items-center px-4 py-10 text-[2.75rem] font-semibold leading-none tracking-[-0.04em] sm:py-20 sm:text-[clamp(2rem,5.4vw,5rem)]"
-          >
-            {nome}
+        {CLIENTES_DESTAQUE.map((c) => (
+          <li key={c.nome} className="flex flex-col items-center justify-center gap-5 px-6 py-10 text-center sm:gap-6 sm:py-16">
+            {/* Caixa fixa + object-contain: logo largo encosta na largura, logo alto encosta na altura. */}
+            <Image
+              src={c.logo}
+              alt={c.nome}
+              loading="eager"
+              className={`h-12 w-full max-w-[14rem] object-contain ${tinta(c)}`}
+            />
+            {c.fato && <p className="max-w-[26ch] text-balance text-[15px] leading-snug text-muted">{c.fato}</p>}
           </li>
         ))}
       </ul>
 
       {CLIENTES.length > 0 && (
-        <div className="marquee t-title mt-8 text-muted sm:mt-10">
+        <div className="marquee mt-8 sm:mt-10">
           {/* Duas cópias iguais lado a lado fazem a volta sem emenda. Só a 1ª volta da 1ª cópia é lida
               por leitor de tela; o resto é aria-hidden (e some com "reduzir movimento", ver globals.css). */}
           {[0, 1].map((copia) => (
             <ul key={copia} aria-hidden={copia > 0 || undefined}>
               {/* ponytail: 3 voltas fixas cobrem telas até ~3000px; o min-width:100% do CSS segura acima disso. */}
               {[0, 1, 2].flatMap((volta) =>
-                CLIENTES.map((nome) => (
-                  <li key={`${volta}-${nome}`} aria-hidden={volta > 0 || undefined} className="whitespace-nowrap">
-                    {nome}
+                CLIENTES.map((c) => (
+                  <li key={`${volta}-${c.nome}`} aria-hidden={volta > 0 || undefined}>
+                    {/* eager: as repetições nascem fora da tela e, com lazy, apareceriam piscando no meio da volta. */}
+                    <Image
+                      src={c.logo}
+                      alt={copia + volta > 0 ? '' : c.nome}
+                      loading="eager"
+                      className={`h-9 w-32 object-contain opacity-60 sm:h-10 sm:w-40 ${tinta(c)}`}
+                    />
                   </li>
                 )),
               )}

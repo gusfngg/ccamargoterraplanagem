@@ -1,3 +1,12 @@
+import type { StaticImageData } from 'next/image'
+import bild from '@/assets/clientes/bild.svg'
+import hoss from '@/assets/clientes/hoss.png'
+import julioKalil from '@/assets/clientes/julio-kalil.png'
+import nal from '@/assets/clientes/nal.png'
+import planeta from '@/assets/clientes/planeta.svg'
+import steelcorp from '@/assets/clientes/steelcorp.png'
+import toyota from '@/assets/clientes/toyota.svg'
+
 // Dados da /obras que só o cliente sabe. Vazio = a seção correspondente não aparece.
 // NUNCA preencher com estimativa: só número, documento e obra que existem de verdade.
 
@@ -10,11 +19,30 @@ export const MAIOR_OBRA: string | null = null
 // Documentos que a empresa já tem para cadastro de fornecedor, ex.: 'CNPJ ativo', 'ART', 'Seguro de máquinas'.
 export const DOCUMENTOS: string[] = []
 
-// Empresas em cujas obras a CCamargo já trabalhou (lista do Ivan, 2026-12-09). Só nome de EMPRESA:
+// Empresas em cujas obras a CCamargo já trabalhou (lista do Ivan, 2026-12-09). Só EMPRESA:
 // nome de pessoa em propaganda exige autorização (Código Civil, art. 18).
+// Logos baixados dos sites oficiais em 2026-12-09 (src/assets/clientes). O da NAL é o da matriz
+// (North American Lighting, grupo Koito): não achei marca própria da NAL do Brasil.
+// `fato` fala só do TAMANHO da empresa, nunca de uma obra específica: embaixo de "Já trabalhamos em
+// obras de", citar um prédio ou fábrica soaria como "fomos nós que fizemos".
+// `cinza`: o arquivo tem detalhe claro por dentro (selo KOITO) que viraria um bloco preto na tinta sólida.
+export type Cliente = { nome: string; logo: StaticImageData; fato?: string; cinza?: boolean }
+
 // DESTAQUE fica parado e grande na /obras; CLIENTES roda na faixa embaixo.
-export const CLIENTES_DESTAQUE = ['Toyota', 'Bild', 'Planeta']
-export const CLIENTES = ['Construtora Hoss', 'SteelCorp', 'NAL do Brasil', 'Julio & Kalil']
+export const CLIENTES_DESTAQUE: Cliente[] = [
+  // Líder mundial em vendas pelo 6º ano seguido em 2025 (11,3 milhões de veículos), segundo a imprensa.
+  { nome: 'Toyota', logo: toyota, fato: 'Maior montadora do mundo em vendas.' },
+  // bild.com.br, lido em 2026-12-09: "+19 anos de história, +15 mil unidades lançadas".
+  { nome: 'Bild', logo: bild, fato: 'Mais de 15 mil unidades lançadas em 19 anos.' },
+  // construtoraplaneta.com.br/sobre, lido em 2026-12-09: 70 empreendimentos, + de 842 mil m² (1998 a 2026).
+  { nome: 'Planeta', logo: planeta, fato: '70 empreendimentos e mais de 842 mil m² construídos.' },
+]
+export const CLIENTES: Cliente[] = [
+  { nome: 'Construtora Hoss', logo: hoss },
+  { nome: 'SteelCorp', logo: steelcorp },
+  { nome: 'NAL do Brasil', logo: nal, cinza: true },
+  { nome: 'Julio & Kalil', logo: julioKalil },
+]
 
 // Caminho do kit de apresentação em PDF (arquivo em /public), ex.: '/kit-ccamargo.pdf'.
 export const KIT_PDF: string | null = null
