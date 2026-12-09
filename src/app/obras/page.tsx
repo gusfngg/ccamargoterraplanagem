@@ -15,7 +15,7 @@ import { MobileBar } from '@/components/mobile-bar'
 import { Process } from '@/components/process'
 import { QuoteSheet } from '@/components/quote-sheet'
 import { Works } from '@/components/works'
-import { DOCUMENTOS, FROTA, KIT_PDF, MAIOR_OBRA } from '@/lib/obras'
+import { CLIENTES, CLIENTES_DESTAQUE, DOCUMENTOS, FROTA, KIT_PDF, MAIOR_OBRA } from '@/lib/obras'
 import { GOOGLE_RATING, INSTAGRAM, MOBILIZACAO_MINIMA, PHONE_LABEL, SITE_URL, TEL } from '@/lib/site'
 
 const title = 'Terraplenagem para construtoras e empresas em Sorocaba e região | Ccamargo'
@@ -146,9 +146,51 @@ function Hero() {
   )
 }
 
+// Primeira coisa depois do hero: quem chega do anúncio precisa ver, antes de tudo, para quem já trabalhamos.
+// O título continua nos nomes ("Já trabalhamos em obras de Toyota, Bild, Planeta") e vale tanto para
+// contrato direto quanto para subempreitada.
+function Clientes() {
+  if (!CLIENTES_DESTAQUE.length) return null
+
+  return (
+    <section id="clientes" className="mx-auto max-w-page px-5 pt-20 sm:px-8 sm:pt-28">
+      <h2 className="t-section">Já trabalhamos em obras de</h2>
+      <ul className="mt-10 grid divide-y divide-ink/[0.08] overflow-hidden rounded-[28px] bg-surface sm:mt-12 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {CLIENTES_DESTAQUE.map((nome) => (
+          <li
+            key={nome}
+            className="grid place-items-center px-4 py-10 text-[2.75rem] font-semibold leading-none tracking-[-0.04em] sm:py-20 sm:text-[clamp(2rem,5.4vw,5rem)]"
+          >
+            {nome}
+          </li>
+        ))}
+      </ul>
+
+      {CLIENTES.length > 0 && (
+        <div className="marquee t-title mt-8 text-muted sm:mt-10">
+          {/* Duas cópias iguais lado a lado fazem a volta sem emenda. Só a 1ª volta da 1ª cópia é lida
+              por leitor de tela; o resto é aria-hidden (e some com "reduzir movimento", ver globals.css). */}
+          {[0, 1].map((copia) => (
+            <ul key={copia} aria-hidden={copia > 0 || undefined}>
+              {/* ponytail: 3 voltas fixas cobrem telas até ~3000px; o min-width:100% do CSS segura acima disso. */}
+              {[0, 1, 2].flatMap((volta) =>
+                CLIENTES.map((nome) => (
+                  <li key={`${volta}-${nome}`} aria-hidden={volta > 0 || undefined} className="whitespace-nowrap">
+                    {nome}
+                  </li>
+                )),
+              )}
+            </ul>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
 function Servicos() {
   return (
-    <section id="servicos" className="layer pb-24 pt-20 sm:pb-32 sm:pt-28">
+    <section id="servicos" className="pb-24 pt-20 sm:pb-32 sm:pt-28">
       <div className="mx-auto max-w-page px-5 sm:px-8">
         <h2 className="t-section max-w-[18ch]">O que fazemos para empresas.</h2>
         <p className="t-lead mt-5 max-w-[46ch] text-muted">
@@ -292,7 +334,10 @@ export default function Obras() {
         <div className="relative bg-night">
           <Hero />
           <div id="hero-end" aria-hidden />
-          <Servicos />
+          <div className="layer">
+            <Clientes />
+            <Servicos />
+          </div>
         </div>
         <Process />
         <div className="layer pb-24 sm:pb-32">

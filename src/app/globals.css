@@ -178,6 +178,58 @@ body {
   }
 }
 
+/*
+  Faixa contínua de nomes. Duas listas iguais lado a lado andam -100% da própria largura:
+  quando a 1ª sai pela esquerda, a 2ª está exatamente no lugar dela e o ciclo recomeça sem salto.
+*/
+.marquee {
+  display: flex;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee > ul {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 100%;
+  justify-content: space-around;
+  gap: 3.5rem;
+  padding-right: 3.5rem;
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee > ul {
+    animation: marquee 45s linear infinite;
+  }
+  .marquee:hover > ul {
+    animation-play-state: paused;
+  }
+}
+
+/* Sem movimento: some com as repetições e mostra a lista uma vez, parada. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .marquee > ul {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+    row-gap: 0.75rem;
+    padding-right: 0;
+  }
+  .marquee [aria-hidden] {
+    display: none;
+  }
+}
+
 /* Folha de orçamento: bottom sheet no celular, painel central no desktop. */
 .quote-sheet {
   margin: auto auto 0;
