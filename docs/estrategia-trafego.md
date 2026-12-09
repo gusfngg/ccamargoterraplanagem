@@ -151,8 +151,10 @@ Pendente (fora do código ou depende do primo):
 - `trafego-qualificado` foi mergeada: `/obras` está no ar, com "Obras a partir de R$ 5.000".
 - **O envio de lead para a planilha NÃO está ligado** (o build de produção não tem `NEXT_PUBLIC_LEADS_ENDPOINT`).
   Sem isso não existe lead verificado, que é o centro do plano (seção 3).
-- As duas contas Ads seguem vivas (`AW-16626951404` no código, `AW-18232243737` no GTM): decisão pendente.
-- Campanha: o CSV foi gerado (commit `dc224fc`), ainda não importado.
+- As duas contas Ads seguem no site (conferido hoje: `AW-16626951404` no HTML e `AW-18232243737` dentro do
+  container `GTM-KQVVT9S4`): decisão pendente.
+- Campanha: o CSV foi gerado (commit `dc224fc`). **Não sei se já foi importado** (não tenho acesso à conta);
+  o arquivo aparece apagado na cópia local, sem commit.
 
 **O que mudou: lista de clientes do Ivan.** Toyota, Bild, Planeta, Construtora Hoss, SteelCorp, NAL do
 Brasil, Julio & Kalil. Consequências:
@@ -182,17 +184,24 @@ Brasil, Julio & Kalil. Consequências:
   orçamento x por posição.
 - **Todo mês: funil em reais** pela planilha (lead → qualificado → visita → proposta → fechou) e a regra de
   corte da seção 6.
-- **De onde vem o dado:** um Google Ads Script dentro da conta grava os números do dia em abas da planilha
-  de leads; o agente agendado lê a planilha, que passa a ter custo, termos, leads e status no mesmo lugar.
-  Alternativas descartadas por ora: API do Google Ads pelo treg (depende de login de terceiro, hoje caído)
-  e o servidor MCP oficial do Google Ads (exige token de desenvolvedor aprovado).
+- **De onde vem o dado (escolha: servidor MCP oficial do Google Ads).** Lê a conta por consulta (campanhas,
+  palavras, termos de pesquisa) e, por desenho, **não consegue** criar, pausar nem alterar campanha, anúncio,
+  orçamento ou lance. Nenhum código para manter. Exige: projeto no Google Cloud com a API do Google Ads
+  ligada, pedido do nível de acesso **Explorer** (aprovação automática "na maioria dos casos", 2.880
+  operações/dia) e login OAuth com a conta Google que enxerga a conta de anúncios. O token de desenvolvedor
+  foi aposentado em 2026-09-09 e não é mais necessário. Os leads continuam vindo da planilha.
+  - Reserva, se o Explorer não sair: um Google Ads Script dentro da conta grava os números do dia em abas
+    da planilha de leads e o agente lê só a planilha.
+  - Descartado por ora: API pelo treg (depende de login de terceiro, hoje caído).
 - **Pré-requisitos:** planilha ligada, campanha rodando há alguns dias e acesso à conta.
+- Fonte: https://developers.google.com/google-ads/api/docs/developer-toolkit/mcp-server e
+  https://developers.google.com/google-ads/api/docs/api-policy/access-levels (lidos em 2026-12-09).
 
 **Ordem de lançamento (uma fatia por vez):**
 1. Ligar a planilha (Apps Script + variável na Vercel, `docs/rastreamento.md` seção 1).
 2. Escolher a conta oficial e parar a contagem em dobro no GTM (`docs/rastreamento.md` seções 2 e 3).
 3. Importar a campanha já dividida em duas e ativar.
-4. Agente: script de exportação + tarefa agendada, depois de 3 a 7 dias de dado.
+4. Agente: ligar o servidor MCP do Google Ads + tarefa agendada, depois de 3 a 7 dias de dado.
 
 ## Anexo A: negativas iniciais (frase entre aspas; o resto em correspondência ampla)
 
