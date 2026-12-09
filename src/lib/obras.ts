@@ -21,12 +21,15 @@ export const DOCUMENTOS: string[] = []
 
 // Empresas em cujas obras a CCamargo já trabalhou (lista do Ivan, 2026-12-09). Só EMPRESA:
 // nome de pessoa em propaganda exige autorização (Código Civil, art. 18).
-// Logos baixados dos sites oficiais em 2026-12-09 (src/assets/clientes). O da NAL é o da matriz
-// (North American Lighting, grupo Koito): não achei marca própria da NAL do Brasil.
+// Logos na cor oficial, baixados em 2026-12-09 do site de cada empresa (src/assets/clientes). Exceções:
+// Toyota vem do Wikimedia Commons (o site dela só serve o logo em preto e em branco); Hoss é o logo do
+// cabeçalho do site com o selo de 50 anos recortado; NAL é o da matriz (North American Lighting, grupo
+// Koito), porque não achei marca própria da NAL do Brasil.
 // `fato` fala só do TAMANHO da empresa, nunca de uma obra específica: embaixo de "Já trabalhamos em
 // obras de", citar um prédio ou fábrica soaria como "fomos nós que fizemos".
-// `cinza`: o arquivo tem detalhe claro por dentro (selo KOITO) que viraria um bloco preto na tinta sólida.
-export type Cliente = { nome: string; logo: StaticImageData; fato?: string; cinza?: boolean }
+// `branco`: o site da empresa só tem o logo em branco (fundo escuro), que some no fundo claro da página.
+// A página pinta esse de preto. Sai quando o Ivan mandar o arquivo colorido.
+export type Cliente = { nome: string; logo: StaticImageData; fato?: string; branco?: boolean }
 
 // DESTAQUE fica parado e grande na /obras; CLIENTES roda na faixa embaixo.
 export const CLIENTES_DESTAQUE: Cliente[] = [
@@ -40,8 +43,8 @@ export const CLIENTES_DESTAQUE: Cliente[] = [
 export const CLIENTES: Cliente[] = [
   { nome: 'Construtora Hoss', logo: hoss },
   { nome: 'SteelCorp', logo: steelcorp },
-  { nome: 'NAL do Brasil', logo: nal, cinza: true },
-  { nome: 'Julio & Kalil', logo: julioKalil },
+  { nome: 'NAL do Brasil', logo: nal },
+  { nome: 'Julio & Kalil', logo: julioKalil, branco: true },
 ]
 
 // Caminho do kit de apresentação em PDF (arquivo em /public), ex.: '/kit-ccamargo.pdf'.

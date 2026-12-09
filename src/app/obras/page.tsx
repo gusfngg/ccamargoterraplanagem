@@ -149,9 +149,9 @@ function Hero() {
 // Primeira coisa depois do hero: quem chega do anúncio precisa ver, antes de tudo, para quem já trabalhamos.
 // O título continua nos nomes ("Já trabalhamos em obras de Toyota, Bild, Planeta") e vale tanto para
 // contrato direto quanto para subempreitada.
-// Cada logo vem numa cor e num formato. brightness-0 pinta tudo o que não é transparente de preto, e os
-// sete ficam com o mesmo peso. `cinza` é para arquivo com detalhe claro por dentro (ver obras.ts).
-const tinta = (c: Cliente) => (c.cinza ? 'grayscale' : 'brightness-0')
+// Os logos aparecem na cor oficial. brightness-0 pinta de preto o único que só existe em branco e
+// sumiria no fundo claro (ver `branco` em obras.ts).
+const tinta = (c: Cliente) => (c.branco ? 'brightness-0' : '')
 
 function Clientes() {
   if (!CLIENTES_DESTAQUE.length) return null
@@ -189,7 +189,7 @@ function Clientes() {
                       src={c.logo}
                       alt={copia + volta > 0 ? '' : c.nome}
                       loading="eager"
-                      className={`h-9 w-32 object-contain opacity-60 sm:h-10 sm:w-40 ${tinta(c)}`}
+                      className={`h-9 w-32 object-contain sm:h-10 sm:w-40 ${tinta(c)}`}
                     />
                   </li>
                 )),
