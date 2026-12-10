@@ -158,7 +158,8 @@ function Clientes() {
 
   return (
     <section id="clientes" className="mx-auto max-w-page px-5 pt-20 sm:px-8 sm:pt-28">
-      <h2 className="t-section">Já trabalhamos em obras de</h2>
+      <p className="t-eyebrow">Eles confiam na gente</p>
+      <h2 className="t-section mt-3">Já trabalhamos em obras de</h2>
       <ul className="mt-10 grid divide-y divide-ink/[0.08] overflow-hidden rounded-[28px] bg-surface sm:mt-12 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {CLIENTES_DESTAQUE.map((c) => (
           <li key={c.nome} className="flex flex-col items-center justify-center gap-5 px-6 py-10 text-center sm:gap-6 sm:py-16">
