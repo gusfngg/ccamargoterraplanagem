@@ -13,9 +13,9 @@ export function ClickIds() {
     function onClick(e: MouseEvent) {
       const el = (e.target as Element).closest('a[href^="tel:"], [data-quote]')
       if (!el) return
-      const telefone = el.matches('a[href^="tel:"]')
-      window.gtag?.('event', telefone ? 'clique_telefone' : 'abrir_orcamento', { send_to: GA4 })
-      if (telefone) window.gtag?.('event', 'conversion', { send_to: ADS_PHONE })
+      // Telefone: o GTM já manda `contato_telefone` ao Analytics; aqui só falta a conversão na conta de anúncios.
+      if (el.matches('a[href^="tel:"]')) window.gtag?.('event', 'conversion', { send_to: ADS_PHONE })
+      else window.gtag?.('event', 'abrir_orcamento', { send_to: GA4 })
     }
     document.addEventListener('click', onClick)
     return () => document.removeEventListener('click', onClick)
