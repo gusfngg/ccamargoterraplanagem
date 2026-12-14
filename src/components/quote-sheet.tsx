@@ -4,7 +4,7 @@ import { Check, X } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { sendLead } from '@/lib/attribution'
 import { buildMessage, leadValue, makeRef, type Quote } from '@/lib/quote'
-import { ADS_CONVERSION, cities, PHONE_LABEL, services, sizes, TEL, waLink, whens, whos } from '@/lib/site'
+import { ADS_CONVERSION, GA4, cities, PHONE_LABEL, services, sizes, TEL, waLink, whens, whos } from '@/lib/site'
 import { WhatsAppIcon } from './cta'
 
 function Group({ legend, hint, children }: { legend: string; hint?: string; children: ReactNode }) {
@@ -88,6 +88,8 @@ export function QuoteSheet() {
     const lead_ref = ref.current
     // Valor é proxy autodeclarado (tipo + faixa): serve para observar, não para otimizar lance.
     window.gtag?.('event', 'conversion', { send_to: ADS_CONVERSION, value: valor, currency: 'BRL', transaction_id: lead_ref })
+    // Mesmo lead no Analytics, com tipo e faixa, para ver quem pede (generate_lead é o nome padrão do GA4).
+    window.gtag?.('event', 'generate_lead', { send_to: GA4, value: valor, currency: 'BRL', lead_tipo: tipo?.id ?? '', lead_faixa: q.size ?? '' })
     // Evento para o GTM, caso as tags do container sejam religadas a ele (ver docs/rastreamento.md).
     window.dataLayer?.push({ event: 'lead_whatsapp', lead_ref, lead_tipo: tipo?.id ?? '', lead_faixa: q.size, lead_valor: valor })
     sendLead({

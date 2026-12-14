@@ -4,6 +4,10 @@ export const TEL = 'tel:+5515996593858'
 export const INSTAGRAM = 'https://www.instagram.com/ccamargoterraplenagem/'
 export const SITE_URL = 'https://www.ccamargoterraplanagem.com.br'
 export const ADS_CONVERSION = 'AW-16626951404/1FXaCJuL9cMbEOzJrPg9'
+// Conversão secundária "Clique no telefone": aparece em "todas as conversões", não na coluna principal.
+export const ADS_PHONE = 'AW-16626951404/hEonCNS_mswdEOzJrPg9'
+// Propriedade do Analytics carregada pelo container GTM-KQVVT9S4; o gtag do site entrega eventos nela.
+export const GA4 = 'G-PFYS7X5G7X'
 
 // Âncora dos botões que abrem a folha de orçamento. Não pode ser link wa.me/tel:, senão o GTM
 // conta a abertura como lead. Só o "Enviar pelo WhatsApp" da folha é wa.me.
