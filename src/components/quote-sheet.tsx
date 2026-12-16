@@ -3,8 +3,21 @@
 import { Check, ChevronDown, X } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { sendLead } from '@/lib/attribution'
-import { buildMessage, leadValue, makeRef, type Quote } from '@/lib/quote'
-import { ADS_CONVERSION, GA4, cities, PHONE_LABEL, services, sizes, TEL, waLink, whens, whos } from '@/lib/site'
+import { buildMessage, type Gate, leadGate, leadValue, makeRef, type Quote } from '@/lib/quote'
+import {
+  ADS_CONVERSION,
+  AREA_MINIMA,
+  GA4,
+  cities,
+  MOBILIZACAO_MINIMA,
+  PHONE_LABEL,
+  services,
+  sizes,
+  TEL,
+  waLink,
+  whens,
+  whos,
+} from '@/lib/site'
 import { WhatsAppIcon } from './cta'
 
 function Group({ legend, hint, children }: { legend: string; hint?: string; children: ReactNode }) {
@@ -19,10 +32,24 @@ function Group({ legend, hint, children }: { legend: string; hint?: string; chil
   )
 }
 
-function Chip({ type, name, value, label, id }: { type: 'checkbox' | 'radio'; name: string; value: string; label: string; id?: string }) {
+function Chip({
+  type,
+  name,
+  value,
+  label,
+  id,
+  required,
+}: {
+  type: 'checkbox' | 'radio'
+  name: string
+  value: string
+  label: string
+  id?: string
+  required?: boolean
+}) {
   return (
     <label className="group inline-flex min-h-11 cursor-pointer select-none items-center gap-1.5 rounded-full bg-ink/[0.06] px-4 text-[15px] transition-colors hover:bg-ink/[0.1] active:scale-[0.97] has-[:checked]:bg-navy has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-gold">
-      <input type={type} name={name} value={value} data-id={id} className="sr-only" />
+      <input type={type} name={name} value={value} data-id={id} required={required} className="sr-only" />
       <Check className="hidden size-4 group-has-[:checked]:block" strokeWidth={2.5} aria-hidden />
       {label}
     </label>
@@ -31,7 +58,8 @@ function Chip({ type, name, value, label, id }: { type: 'checkbox' | 'radio'; na
 
 // Folha de orçamento: qualquer elemento com [data-quote] abre ela. O valor do atributo pré-marca um serviço
 // e data-quote-who (pf, construtora, loteadora ou empresa) pré-marca o "Você é".
-export function QuoteSheet() {
+// `strict` (só na /obras, destino dos anúncios) recusa área pequena: ver leadGate.
+export function QuoteSheet({ strict = false }: { strict?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const form = useRef<HTMLFormElement>(null)
   // Ref novo a cada abertura. Fica em ref e não em estado: o listener de abertura é registrado uma vez e
@@ -39,6 +67,8 @@ export function QuoteSheet() {
   const ref = useRef('')
   const [message, setMessage] = useState(() => buildMessage({ services: [] }))
   const [otherCity, setOtherCity] = useState(false)
+  const [gate, setGate] = useState<Gate>('falta')
+  const [semArea, setSemArea] = useState(false)
 
   // Relê o formulário inteiro a cada mudança: são poucos campos e evita um estado por campo.
   function read(): Quote {
@@ -50,6 +80,7 @@ export function QuoteSheet() {
       size: pick('size'),
       city: pick('city') === 'outra' ? pick('cityName').trim() : pick('city'),
       when: pick('when'),
+      floor: pick('floor'),
       ref: ref.current,
     }
   }
@@ -57,7 +88,19 @@ export function QuoteSheet() {
   function sync() {
     if (!form.current) return
     setOtherCity(new FormData(form.current).get('city') === 'outra')
-    setMessage(buildMessage(read()))
+    const q = read()
+    setMessage(buildMessage(q))
+    setSemArea(q.size === sizes[sizes.length - 1][1])
+    setGate(
+      leadGate({
+        who: q.who,
+        size: q.size,
+        small: sizes[0][1],
+        unknown: sizes[sizes.length - 1][1],
+        floorOk: !MOBILIZACAO_MINIMA || !!q.floor,
+        strict,
+      }),
+    )
   }
 
   useEffect(() => {
@@ -118,7 +161,7 @@ export function QuoteSheet() {
               Pedir orçamento
             </h2>
             <p className="mt-1.5 text-[15px] text-muted">
-              Marque o que quiser, ou envie direto. A conversa segue no WhatsApp.
+              Diga a área e quem está pedindo. A conversa segue no WhatsApp.
             </p>
           </div>
           <button
@@ -132,32 +175,49 @@ export function QuoteSheet() {
         </div>
 
         <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
-          <Group legend="O que você precisa?" hint="pode marcar mais de um">
+          <Group legend="Tamanho da área">
+            {sizes.map(([label, value]) => (
+              <Chip key={value} type="radio" name="size" value={value} label={label} required />
+            ))}
+          </Group>
+          {gate === 'pequena' && (
+            <p role="status" className="rounded-2xl bg-gold/20 px-4 py-3 text-[15px] leading-relaxed">
+              Hoje atendemos áreas acima de {AREA_MINIMA}
+              {MOBILIZACAO_MINIMA && `, com obras a partir de ${MOBILIZACAO_MINIMA}`}. Nesse tamanho não conseguimos ajudar.
+            </p>
+          )}
+          {strict && MOBILIZACAO_MINIMA && semArea && (
+            <Group legend="Valor da obra">
+              <Chip
+                type="checkbox"
+                name="floor"
+                value={`a partir de ${MOBILIZACAO_MINIMA}`}
+                label={`Minha obra passa de ${MOBILIZACAO_MINIMA}`}
+                required
+              />
+            </Group>
+          )}
+
+          <Group legend="Você é">
+            {whos.map((w) => (
+              <Chip key={w.id} type="radio" name="who" value={w.ask} id={w.id} label={w.name} required />
+            ))}
+          </Group>
+
+          <Group legend="O que você precisa?" hint="opcional">
             {services.map((s) => (
               <Chip key={s.id} type="checkbox" name="service" value={s.ask} id={s.id} label={s.name} />
             ))}
             <Chip type="checkbox" name="service" value="outro serviço" id="outro" label="Outro" />
           </Group>
 
-          <Group legend="Você é">
-            {whos.map((w) => (
-              <Chip key={w.id} type="radio" name="who" value={w.ask} id={w.id} label={w.name} />
-            ))}
-          </Group>
-
-          {/* Recolhido: cinco grupos de uma vez pareciam formulário obrigatório. Fechado, os campos seguem no FormData. */}
+          {/* Recolhido para a folha parecer curta. Fechado, os campos seguem no FormData. */}
           <details className="group/mais space-y-7">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
               <ChevronDown className="size-5 text-muted transition-transform group-open/mais:rotate-180" aria-hidden />
-              Área, cidade e prazo
+              Cidade e prazo
               <span className="text-sm font-normal text-muted">opcional</span>
             </summary>
-            <Group legend="Tamanho da área">
-              {sizes.map(([label, value]) => (
-                <Chip key={value} type="radio" name="size" value={value} label={label} />
-              ))}
-            </Group>
-
             <Group legend="Cidade">
               {cities.map((c) => (
                 <Chip key={c} type="radio" name="city" value={c} label={c} />
@@ -195,13 +255,28 @@ export function QuoteSheet() {
         </div>
 
         <div className="flex flex-col gap-3 border-t border-ink/10 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 sm:flex-row sm:items-center sm:justify-between sm:px-7 sm:pb-4">
-          <a href={waLink(message)} target="_blank" rel="noopener noreferrer" onClick={send} className="btn-cta">
-            <WhatsAppIcon className="size-5" />
-            Enviar pelo WhatsApp
-          </a>
-          <a href={TEL} className="text-center text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
-            ou ligue {PHONE_LABEL}
-          </a>
+          {/* O link wa.me só existe quando o pedido passa: o GTM conta qualquer clique em wa.me como conversão. */}
+          {gate === 'ok' ? (
+            <>
+              <a href={waLink(message)} target="_blank" rel="noopener noreferrer" onClick={send} className="btn-cta">
+                <WhatsAppIcon className="size-5" />
+                Enviar pelo WhatsApp
+              </a>
+              <a href={TEL} className="text-center text-sm text-muted underline-offset-4 hover:text-ink hover:underline">
+                ou ligue {PHONE_LABEL}
+              </a>
+            </>
+          ) : gate === 'pequena' ? (
+            <button type="button" onClick={() => dialog.current?.close()} className="btn-quiet">
+              Entendi
+            </button>
+          ) : (
+            // reportValidity leva a pessoa até o campo que falta, com o aviso nativo do navegador.
+            <button type="button" onClick={() => form.current?.reportValidity()} className="btn-cta">
+              <WhatsAppIcon className="size-5" />
+              Enviar pelo WhatsApp
+            </button>
+          )}
         </div>
       </form>
     </dialog>

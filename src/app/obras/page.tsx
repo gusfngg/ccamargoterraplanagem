@@ -16,7 +16,7 @@ import { Process } from '@/components/process'
 import { QuoteSheet } from '@/components/quote-sheet'
 import { Works } from '@/components/works'
 import { type Cliente, CLIENTES, CLIENTES_DESTAQUE, DOCUMENTOS, FROTA, KIT_PDF, MAIOR_OBRA } from '@/lib/obras'
-import { GOOGLE_RATING, INSTAGRAM, MOBILIZACAO_MINIMA, PHONE_LABEL, SITE_URL, TEL } from '@/lib/site'
+import { AREA_MINIMA, GOOGLE_RATING, INSTAGRAM, MOBILIZACAO_MINIMA, PHONE_LABEL, SITE_URL, TEL } from '@/lib/site'
 
 const title = 'Terraplenagem para construtoras e empresas em Sorocaba e região | Ccamargo'
 const description =
@@ -72,6 +72,7 @@ const servicos = [
 
 const condicoes = [
   MOBILIZACAO_MINIMA && `Obras a partir de ${MOBILIZACAO_MINIMA}`,
+  `Áreas acima de ${AREA_MINIMA}`,
   'Locação de máquina com operador por diária ou por mês',
   'Atendimento em Sorocaba, Votorantim, Salto de Pirapora e região',
 ].filter(Boolean) as string[]
@@ -88,12 +89,12 @@ const info = [
   ],
 ] as const
 
-// Abre a folha de orçamento já marcada como empresa. Sem JS, cai no bloco de contato desta página.
+// Abre a folha de orçamento. "Você é" não vem marcado: pré-marcar "empresa" fazia todo lead parecer empresa. Sem JS, cai no bloco de contato desta página.
 // Sem href para wa.me de propósito: o GTM conta clique em wa.me como conversão.
 // O rótulo diz WhatsApp porque é o que o anúncio promete ("Proposta pelo WhatsApp").
 function Proposta({ className = 'btn-cta', curto = false }: { className?: string; curto?: boolean }) {
   return (
-    <a href="#contato" data-quote="" data-quote-who="empresa" className={className}>
+    <a href="#contato" data-quote="" className={className}>
       {!curto && <WhatsAppIcon className="size-5" />}
       {curto ? 'Pedir orçamento' : 'Orçamento pelo WhatsApp'}
     </a>
@@ -130,6 +131,10 @@ function Hero() {
             <p className="t-lead anim-in mt-6 max-w-[38ch] text-white/75 [animation-delay:160ms]">
               Corte e aterro, preparação de área e máquina com operador em Sorocaba, Votorantim, Salto de Pirapora e
               região. Mais de 15 anos de experiência.
+            </p>
+            {/* O mesmo filtro do anúncio, antes de qualquer botão. */}
+            <p className="anim-in mt-5 text-[15px] font-semibold text-white [animation-delay:180ms]">
+              {MOBILIZACAO_MINIMA && `A partir de ${MOBILIZACAO_MINIMA} · `}acima de {AREA_MINIMA}
             </p>
             <p className="anim-in mt-5 inline-flex items-center gap-2.5 text-[15px] text-white/75 [animation-delay:200ms]">
               <Stars />
@@ -238,13 +243,6 @@ function Servicos() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-[15px] text-muted">
-              Tem um lote residencial?{' '}
-              <a href="/" className="text-accent underline underline-offset-4">
-                Veja o atendimento para terrenos
-              </a>
-              .
-            </p>
           </div>
           <Proposta className="btn-cta self-start lg:self-auto" />
         </div>
@@ -335,7 +333,7 @@ function Contato() {
         </dl>
         <div className="flex flex-col gap-6 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
           <Image src={logoLight} alt="CCamargo Terraplenagem" className="h-8 w-auto self-start sm:self-auto" />
-          <p className="text-[13px] text-muted">© {new Date().getFullYear()} CCamargo Terraplenagem</p>
+          <p className="text-[13px] text-muted">© {new Date().getFullYear()} CCamargo Terraplenagem · ccamargoterraplanagem.com.br</p>
         </div>
       </footer>
     </div>
@@ -363,8 +361,8 @@ export default function Obras() {
         </div>
       </main>
       <Contato />
-      <QuoteSheet />
-      <MobileBar contactId="contato" who="empresa" />
+      <QuoteSheet strict />
+      <MobileBar contactId="contato" />
     </>
   )
 }

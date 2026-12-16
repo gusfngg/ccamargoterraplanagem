@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildMessage, leadValue, makeRef } from './quote.ts'
-import { sizes, whos } from './site.ts'
+import { buildMessage, leadGate, leadValue, makeRef } from './quote.ts'
+import { AREA_MINIMA, sizes, whos } from './site.ts'
 
 test('sem escolhas vira pedido genérico', () => {
   assert.equal(buildMessage({ services: [] }), 'Olá! Quero um orçamento de terraplenagem.')
@@ -66,4 +66,22 @@ test('faixas: ajuste cresce com o tamanho e "Não sei" não ganha bônus', () =>
   const bonus = sizes.map(([, , b]) => b)
   assert.ok(bonus[0] < bonus[1] && bonus[1] < bonus[2] && bonus[2] < bonus[3])
   assert.equal(bonus[4], 0)
+})
+
+test('leadGate: /obras recusa a menor área e exige o piso de quem não sabe a área', () => {
+  const base = { who: 'construtora', small: 'até 1.000 m²', unknown: 'tamanho a confirmar', floorOk: false }
+  const g = (size: string, extra = {}) => leadGate({ ...base, size, strict: true, ...extra })
+  assert.equal(g('até 1.000 m²'), 'pequena')
+  assert.equal(g('até 1.000 m²', { floorOk: true }), 'pequena')
+  assert.equal(g('de 1.000 a 5.000 m²'), 'ok')
+  assert.equal(g('tamanho a confirmar'), 'confirmar')
+  assert.equal(g('tamanho a confirmar', { floorOk: true }), 'ok')
+  assert.equal(g(''), 'falta')
+  assert.equal(g('de 1.000 a 5.000 m²', { who: '' }), 'falta')
+  // home: área é obrigatória, mas ninguém é recusado
+  assert.equal(g('até 1.000 m²', { strict: false }), 'ok')
+})
+
+test('a faixa recusada é a que termina na área mínima anunciada', () => {
+  assert.equal(sizes[0][1], `até ${AREA_MINIMA}`)
 })

@@ -16,6 +16,10 @@ export const QUOTE_FALLBACK = '/#contact'
 // Mobilização mínima (ex.: 'R$ 2.500'). Enquanto for null, nenhuma página mostra o valor.
 export const MOBILIZACAO_MINIMA: string | null = 'R$ 5.000'
 
+// Área mínima atendida pela /obras (e prometida no anúncio). Abaixo disso a folha não mostra o WhatsApp.
+// Tem que ser o teto da 1ª faixa de `sizes`.
+export const AREA_MINIMA = '1.000 m²'
+
 // Nota pública do perfil no Google Maps, conferida em 2026-10-26.
 // ponytail: valor fixo; se precisar atualizar sozinho, usar a Places API (exige chave paga).
 export const GOOGLE_RATING = '4,9'
@@ -67,7 +71,7 @@ export const whos = [
   { id: 'empresa', name: 'Empresa ou indústria', ask: 'empresa ou indústria', weight: 8 },
 ] as const
 
-// O 3º item é o pequeno ajuste de valor da faixa (leadValue).
+// O 3º item é o pequeno ajuste de valor da faixa (leadValue). A 1ª faixa é a que a /obras recusa.
 export const sizes = [
   ['Até 1.000 m²', 'até 1.000 m²', 0],
   ['1.000 a 5.000 m²', 'de 1.000 a 5.000 m²', 1],
