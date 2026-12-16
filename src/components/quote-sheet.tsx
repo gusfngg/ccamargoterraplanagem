@@ -181,8 +181,8 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
             ))}
           </Group>
           {gate === 'pequena' && (
-            <p role="status" className="!mt-3 text-sm text-muted">
-              Por enquanto, atendemos só áreas acima de {AREA_MINIMA}.
+            <p role="status" className="!mt-4 rounded-2xl bg-gold/20 text-balance px-4 py-2.5 text-sm">
+              Por enquanto, atendemos só áreas acima de <span className="whitespace-nowrap">{AREA_MINIMA}</span>.
             </p>
           )}
           {strict && MOBILIZACAO_MINIMA && semArea && (
