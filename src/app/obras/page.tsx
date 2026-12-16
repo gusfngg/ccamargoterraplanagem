@@ -8,7 +8,7 @@ import area from '@/assets/obras/1.jpg'
 import movimentacao from '@/assets/obras/3.jpg'
 import demolicao from '@/assets/servicos/demolicao.jpg'
 import locacao from '@/assets/servicos/escavacao.jpg'
-import { PhoneLink, Stars } from '@/components/cta'
+import { PhoneLink, Stars, WhatsAppIcon } from '@/components/cta'
 import { Header } from '@/components/header'
 import { HeroStage } from '@/components/hero-stage'
 import { MobileBar } from '@/components/mobile-bar'
@@ -90,10 +90,12 @@ const info = [
 
 // Abre a folha de orçamento já marcada como empresa. Sem JS, cai no bloco de contato desta página.
 // Sem href para wa.me de propósito: o GTM conta clique em wa.me como conversão.
-function Proposta({ className = 'btn-cta' }: { className?: string }) {
+// O rótulo diz WhatsApp porque é o que o anúncio promete ("Proposta pelo WhatsApp").
+function Proposta({ className = 'btn-cta', curto = false }: { className?: string; curto?: boolean }) {
   return (
     <a href="#contato" data-quote="" data-quote-who="empresa" className={className}>
-      Solicitar proposta
+      {!curto && <WhatsAppIcon className="size-5" />}
+      {curto ? 'Pedir orçamento' : 'Orçamento pelo WhatsApp'}
     </a>
   )
 }
@@ -344,7 +346,7 @@ function Contato() {
 export default function Obras() {
   return (
     <>
-      <Header nav={nav} cta={<Proposta className="btn-cta h-11 px-5 text-[15px]" />} />
+      <Header nav={nav} cta={<Proposta curto className="btn-cta h-11 px-5 text-[15px]" />} />
       <main>
         <div className="relative bg-night">
           <Hero />

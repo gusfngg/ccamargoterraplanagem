@@ -1,6 +1,6 @@
 'use client'
 
-import { Check, X } from 'lucide-react'
+import { Check, ChevronDown, X } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { sendLead } from '@/lib/attribution'
 import { buildMessage, leadValue, makeRef, type Quote } from '@/lib/quote'
@@ -118,7 +118,7 @@ export function QuoteSheet() {
               Pedir orçamento
             </h2>
             <p className="mt-1.5 text-[15px] text-muted">
-              Marque o que se aplica. A mensagem fica pronta para enviar no WhatsApp.
+              Marque o que quiser, ou envie direto. A conversa segue no WhatsApp.
             </p>
           </div>
           <button
@@ -145,35 +145,43 @@ export function QuoteSheet() {
             ))}
           </Group>
 
-          <Group legend="Tamanho da área">
-            {sizes.map(([label, value]) => (
-              <Chip key={value} type="radio" name="size" value={value} label={label} />
-            ))}
-          </Group>
+          {/* Recolhido: cinco grupos de uma vez pareciam formulário obrigatório. Fechado, os campos seguem no FormData. */}
+          <details className="group/mais space-y-7">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
+              <ChevronDown className="size-5 text-muted transition-transform group-open/mais:rotate-180" aria-hidden />
+              Área, cidade e prazo
+              <span className="text-sm font-normal text-muted">opcional</span>
+            </summary>
+            <Group legend="Tamanho da área">
+              {sizes.map(([label, value]) => (
+                <Chip key={value} type="radio" name="size" value={value} label={label} />
+              ))}
+            </Group>
 
-          <Group legend="Cidade">
-            {cities.map((c) => (
-              <Chip key={c} type="radio" name="city" value={c} label={c} />
-            ))}
-            <Chip type="radio" name="city" value="outra" label="Outra" />
-          </Group>
-          {otherCity && (
-            <label className="block">
-              <span className="text-sm font-medium">Qual cidade?</span>
-              <input
-                name="cityName"
-                autoComplete="address-level2"
-                autoFocus
-                className="mt-2 block w-full rounded-2xl border border-ink/15 bg-paper px-4 py-3 text-base outline-none focus:border-navy focus:ring-4 focus:ring-navy/10"
-              />
-            </label>
-          )}
+            <Group legend="Cidade">
+              {cities.map((c) => (
+                <Chip key={c} type="radio" name="city" value={c} label={c} />
+              ))}
+              <Chip type="radio" name="city" value="outra" label="Outra" />
+            </Group>
+            {otherCity && (
+              <label className="block">
+                <span className="text-sm font-medium">Qual cidade?</span>
+                <input
+                  name="cityName"
+                  autoComplete="address-level2"
+                  autoFocus
+                  className="mt-2 block w-full rounded-2xl border border-ink/15 bg-paper px-4 py-3 text-base outline-none focus:border-navy focus:ring-4 focus:ring-navy/10"
+                />
+              </label>
+            )}
 
-          <Group legend="Para quando?">
-            {whens.map(([label, value]) => (
-              <Chip key={value} type="radio" name="when" value={value} label={label} />
-            ))}
-          </Group>
+            <Group legend="Para quando?">
+              {whens.map(([label, value]) => (
+                <Chip key={value} type="radio" name="when" value={value} label={label} />
+              ))}
+            </Group>
+          </details>
 
           <div>
             <p className="font-semibold">Sua mensagem</p>
