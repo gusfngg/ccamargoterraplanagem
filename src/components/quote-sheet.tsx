@@ -86,7 +86,8 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
     return {
       services: data.getAll('service').map(String),
       who: pick('who'),
-      cnpj: pick('cnpj').trim().toUpperCase(),
+      // Só o que um CNPJ pode ter: quebra de linha invisível colada de um PDF faria o número escapar do corte no href.
+      cnpj: pick('cnpj').toUpperCase().replace(/[^0-9A-Z./-]/g, ''),
       size: pick('size'),
       city: pick('city') === 'outra' ? pick('cityName').trim() : pick('city'),
       when: pick('when'),
@@ -199,6 +200,7 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
           {strict && empresa && (
             <label className="block">
               <span className="font-semibold">CNPJ da empresa</span>
+              <span className="ml-2 text-sm font-normal text-muted">só para o orçamento</span>
               {/* Teclado de texto, não numérico: CNPJ emitido a partir de 2026 pode ter letras. */}
               <input
                 name="cnpj"
