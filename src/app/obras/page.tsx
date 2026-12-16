@@ -134,7 +134,7 @@ function Hero() {
             </p>
             {/* O mesmo filtro do anúncio, antes de qualquer botão. */}
             <p className="anim-in mt-5 text-[15px] font-semibold text-white [animation-delay:180ms]">
-              {MOBILIZACAO_MINIMA && `A partir de ${MOBILIZACAO_MINIMA} · `}acima de {AREA_MINIMA}
+              Para empresas com CNPJ{MOBILIZACAO_MINIMA && ` · a partir de ${MOBILIZACAO_MINIMA}`}
             </p>
             <p className="anim-in mt-5 inline-flex items-center gap-2.5 text-[15px] text-white/75 [animation-delay:200ms]">
               <Stars />

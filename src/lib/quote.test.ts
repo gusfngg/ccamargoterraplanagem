@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { buildMessage, leadGate, leadValue, makeRef } from './quote.ts'
+import { buildMessage, leadGate, leadValue, makeRef, validCnpj } from './quote.ts'
 import { AREA_MINIMA, sizes, whos } from './site.ts'
 
 test('sem escolhas vira pedido genérico', () => {
@@ -69,7 +69,7 @@ test('faixas: ajuste cresce com o tamanho e "Não sei" não ganha bônus', () =>
 })
 
 test('leadGate: /obras recusa a menor área e exige o piso de quem não sabe a área', () => {
-  const base = { who: 'construtora', small: 'até 1.000 m²', unknown: 'tamanho a confirmar', floorOk: false }
+  const base = { who: 'construtora', cnpj: '11.222.333/0001-81', person: 'pessoa física', small: 'até 1.000 m²', unknown: 'tamanho a confirmar', floorOk: false }
   const g = (size: string, extra = {}) => leadGate({ ...base, size, strict: true, ...extra })
   assert.equal(g('até 1.000 m²'), 'pequena')
   assert.equal(g('até 1.000 m²', { floorOk: true }), 'pequena')
@@ -78,10 +78,19 @@ test('leadGate: /obras recusa a menor área e exige o piso de quem não sabe a �
   assert.equal(g('tamanho a confirmar', { floorOk: true }), 'ok')
   assert.equal(g(''), 'falta')
   assert.equal(g('de 1.000 a 5.000 m²', { who: '' }), 'falta')
+  assert.equal(g('mais de 20.000 m²', { who: 'pessoa física' }), 'pessoa')
+  assert.equal(g('mais de 20.000 m²', { cnpj: '' }), 'falta')
+  assert.equal(g('mais de 20.000 m²', { cnpj: '11.222.333/0001-82' }), 'falta')
   // home: área é obrigatória, mas ninguém é recusado
+  assert.equal(g('até 1.000 m²', { strict: false, who: 'pessoa física', cnpj: '' }), 'ok')
   assert.equal(g('até 1.000 m²', { strict: false }), 'ok')
 })
 
 test('a faixa recusada é a que termina na área mínima anunciada', () => {
   assert.equal(sizes[0][1], `até ${AREA_MINIMA}`)
+})
+
+test('validCnpj confere os dígitos, com ou sem pontuação e no formato com letras', () => {
+  for (const ok of ['11.222.333/0001-81', '11222333000181', '12.ABC.345/01DE-35', '12abc34501de35']) assert.ok(validCnpj(ok), ok)
+  for (const no of ['', '11.222.333/0001-82', '00000000000000', '123', '12.ABC.345/01DE-36']) assert.ok(!validCnpj(no), no)
 })

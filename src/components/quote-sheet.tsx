@@ -3,7 +3,7 @@
 import { Check, ChevronDown, X } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { sendLead } from '@/lib/attribution'
-import { buildMessage, type Gate, leadGate, leadValue, makeRef, type Quote } from '@/lib/quote'
+import { buildMessage, type Gate, leadGate, leadValue, makeRef, type Quote, validCnpj } from '@/lib/quote'
 import {
   ADS_CONVERSION,
   AREA_MINIMA,
@@ -56,9 +56,17 @@ function Chip({
   )
 }
 
+function Aviso({ children }: { children: ReactNode }) {
+  return (
+    <p role="status" className="!mt-4 text-balance rounded-2xl bg-gold/20 px-4 py-2.5 text-sm">
+      {children}
+    </p>
+  )
+}
+
 // Folha de orçamento: qualquer elemento com [data-quote] abre ela. O valor do atributo pré-marca um serviço
 // e data-quote-who (pf, construtora, loteadora ou empresa) pré-marca o "Você é".
-// `strict` (só na /obras, destino dos anúncios) recusa área pequena: ver leadGate.
+// `strict` (só na /obras, destino dos anúncios) pede CNPJ e recusa área pequena: ver leadGate.
 export function QuoteSheet({ strict = false }: { strict?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const form = useRef<HTMLFormElement>(null)
@@ -69,6 +77,7 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
   const [otherCity, setOtherCity] = useState(false)
   const [gate, setGate] = useState<Gate>('falta')
   const [semArea, setSemArea] = useState(false)
+  const [empresa, setEmpresa] = useState(false)
 
   // Relê o formulário inteiro a cada mudança: são poucos campos e evita um estado por campo.
   function read(): Quote {
@@ -77,6 +86,7 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
     return {
       services: data.getAll('service').map(String),
       who: pick('who'),
+      cnpj: pick('cnpj').trim().toUpperCase(),
       size: pick('size'),
       city: pick('city') === 'outra' ? pick('cityName').trim() : pick('city'),
       when: pick('when'),
@@ -91,10 +101,15 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
     const q = read()
     setMessage(buildMessage(q))
     setSemArea(q.size === sizes[sizes.length - 1][1])
+    setEmpresa(!!q.who && q.who !== whos[0].ask)
+    const campo = form.current.elements.namedItem('cnpj') as HTMLInputElement | null
+    campo?.setCustomValidity(!q.cnpj || validCnpj(q.cnpj) ? '' : 'CNPJ inválido. Confira os números.')
     setGate(
       leadGate({
         who: q.who,
         size: q.size,
+        cnpj: q.cnpj,
+        person: whos[0].ask,
         small: sizes[0][1],
         unknown: sizes[sizes.length - 1][1],
         floorOk: !MOBILIZACAO_MINIMA || !!q.floor,
@@ -161,7 +176,7 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
               Pedir orçamento
             </h2>
             <p className="mt-1.5 text-[15px] text-muted">
-              Diga a área e quem está pedindo. A conversa segue no WhatsApp.
+              Diga quem está pedindo e a área. A conversa segue no WhatsApp.
             </p>
           </div>
           <button
@@ -175,15 +190,37 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
         </div>
 
         <div className="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
+          <Group legend="Você é">
+            {whos.map((w) => (
+              <Chip key={w.id} type="radio" name="who" value={w.ask} id={w.id} label={w.name} required />
+            ))}
+          </Group>
+          {gate === 'pessoa' && <Aviso>Por aqui, atendemos só empresas com CNPJ.</Aviso>}
+          {strict && empresa && (
+            <label className="block">
+              <span className="font-semibold">CNPJ da empresa</span>
+              {/* Teclado de texto, não numérico: CNPJ emitido a partir de 2026 pode ter letras. */}
+              <input
+                name="cnpj"
+                required
+                autoComplete="off"
+                autoCapitalize="characters"
+                maxLength={18}
+                placeholder="00.000.000/0000-00"
+                className="mt-3 block w-full rounded-2xl border border-ink/15 bg-paper px-4 py-3 text-base outline-none focus:border-navy focus:ring-4 focus:ring-navy/10"
+              />
+            </label>
+          )}
+
           <Group legend="Tamanho da área">
             {sizes.map(([label, value]) => (
               <Chip key={value} type="radio" name="size" value={value} label={label} required />
             ))}
           </Group>
           {gate === 'pequena' && (
-            <p role="status" className="!mt-4 rounded-2xl bg-gold/20 text-balance px-4 py-2.5 text-sm">
+            <Aviso>
               Por enquanto, atendemos só áreas acima de <span className="whitespace-nowrap">{AREA_MINIMA}</span>.
-            </p>
+            </Aviso>
           )}
           {strict && MOBILIZACAO_MINIMA && semArea && (
             <Group legend="Valor da obra">
@@ -196,12 +233,6 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
               />
             </Group>
           )}
-
-          <Group legend="Você é">
-            {whos.map((w) => (
-              <Chip key={w.id} type="radio" name="who" value={w.ask} id={w.id} label={w.name} required />
-            ))}
-          </Group>
 
           <Group legend="O que você precisa?" hint="opcional">
             {services.map((s) => (
@@ -257,7 +288,20 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
           {/* O link wa.me só existe quando o pedido passa: o GTM conta qualquer clique em wa.me como conversão. */}
           {gate === 'ok' ? (
             <>
-              <a href={waLink(message)} target="_blank" rel="noopener noreferrer" onClick={send} className="btn-cta">
+              {/* O GTM manda o href inteiro para o Analytics: nele a mensagem vai sem o CNPJ. O clique abre a completa. */}
+              <a
+                href={waLink(message.replace(/^CNPJ: .*\n/m, ''))}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  const url = waLink(message)
+                  send()
+                  // Aba bloqueada (navegador dentro de app): abre na mesma aba, para o lead nunca se perder.
+                  if (!window.open(url, '_blank')) location.href = url
+                }}
+                className="btn-cta"
+              >
                 <WhatsAppIcon className="size-5" />
                 Enviar pelo WhatsApp
               </a>
@@ -265,7 +309,7 @@ export function QuoteSheet({ strict = false }: { strict?: boolean }) {
                 ou ligue {PHONE_LABEL}
               </a>
             </>
-          ) : gate === 'pequena' ? (
+          ) : gate === 'pequena' || gate === 'pessoa' ? (
             <button type="button" onClick={() => dialog.current?.close()} className="btn-quiet">
               Entendi
             </button>

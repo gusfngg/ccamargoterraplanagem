@@ -16,7 +16,7 @@ export const QUOTE_FALLBACK = '/#contact'
 // Mobilização mínima (ex.: 'R$ 2.500'). Enquanto for null, nenhuma página mostra o valor.
 export const MOBILIZACAO_MINIMA: string | null = 'R$ 5.000'
 
-// Área mínima atendida pela /obras (e prometida no anúncio). Abaixo disso a folha não mostra o WhatsApp.
+// Área mínima atendida pela /obras. Abaixo disso a folha não mostra o WhatsApp.
 // Tem que ser o teto da 1ª faixa de `sizes`.
 export const AREA_MINIMA = '1.000 m²'
 

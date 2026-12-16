@@ -1,6 +1,7 @@
 export type Quote = {
   services: string[]
   who?: string
+  cnpj?: string
   size?: string
   city?: string
   when?: string
@@ -12,11 +13,12 @@ const list = new Intl.ListFormat('pt-BR', { type: 'conjunction' })
 
 // Monta o texto que vai pré-preenchido no WhatsApp. Só entram as linhas que a pessoa escolheu.
 // O Ref vai por último: é a chave que liga a mensagem à linha da planilha de leads.
-export function buildMessage({ services, who, size, city, when, floor, ref }: Quote) {
+export function buildMessage({ services, who, cnpj, size, city, when, floor, ref }: Quote) {
   const what = services.length ? list.format(services) : 'terraplenagem'
   return [
     `Olá! Quero um orçamento de ${what}.`,
     who && `Você é: ${who}`,
+    cnpj && `CNPJ: ${cnpj}`,
     size && `Área: ${size}`,
     floor && `Valor: ${floor}`,
     city && `Cidade: ${city}`,
@@ -27,13 +29,39 @@ export function buildMessage({ services, who, size, city, when, floor, ref }: Qu
     .join('\n')
 }
 
-// Porteiro da folha: só em 'ok' o botão do WhatsApp existe.
-// `strict` é a /obras: recusa a menor faixa e, para quem não sabe a área, pede a confirmação do piso em R$.
-export type Gate = 'falta' | 'pequena' | 'confirmar' | 'ok'
+// Confere os 2 dígitos verificadores: barra número inventado, não prova que a empresa está ativa.
+// Aceita o formato com letras que a Receita passou a emitir em 2026 (valor = código do caractere - 48).
+export function validCnpj(raw: string) {
+  const c = raw.toUpperCase().replace(/[.\-/\s]/g, '')
+  if (!/^[0-9A-Z]{12}\d{2}$/.test(c) || /^(.)\1+$/.test(c)) return false
+  const digit = (base: string) => {
+    let sum = 0
+    // pesos 2 a 9 da direita para a esquerda, repetindo
+    for (let i = 0; i < base.length; i++) sum += (base.charCodeAt(base.length - 1 - i) - 48) * ((i % 8) + 2)
+    return sum % 11 < 2 ? 0 : 11 - (sum % 11)
+  }
+  const d1 = digit(c.slice(0, 12))
+  return c.slice(12) === `${d1}${digit(c.slice(0, 12) + d1)}`
+}
 
-export function leadGate(a: { who?: string; size?: string; small: string; unknown: string; floorOk: boolean; strict: boolean }): Gate {
+// Porteiro da folha: só em 'ok' o botão do WhatsApp existe.
+// `strict` é a /obras: só empresa com CNPJ válido, recusa a menor faixa e, para quem não sabe a área,
+// pede a confirmação do piso em R$. A área é autodeclarada; o CNPJ é o único dado que dá para conferir.
+export type Gate = 'falta' | 'pessoa' | 'pequena' | 'confirmar' | 'ok'
+
+export function leadGate(a: {
+  who?: string
+  size?: string
+  cnpj?: string
+  person: string
+  small: string
+  unknown: string
+  floorOk: boolean
+  strict: boolean
+}): Gate {
+  if (a.strict && a.who === a.person) return 'pessoa'
   if (a.strict && a.size === a.small) return 'pequena'
-  if (!a.who || !a.size) return 'falta'
+  if (!a.who || !a.size || (a.strict && !validCnpj(a.cnpj ?? ''))) return 'falta'
   if (a.strict && a.size === a.unknown && !a.floorOk) return 'confirmar'
   return 'ok'
 }
